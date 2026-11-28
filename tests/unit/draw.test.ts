@@ -7,12 +7,14 @@ const {drawThumb} = await import("../../src/game/draw.ts");
 function fills(type: Parameters<typeof drawThumb>[1]): string[]
 {
 	const seen = new Set<string>();
-	const g = new Proxy({},
+	const props: Record<string, unknown> = {};
+	const g = new Proxy(props,
 	{
-		get: (o, k) => (k in o ? o[k] : () => {}),
+		get: (o, k) => (typeof k === "string" && k in o ? o[k] : () => {}),
 		set: (o, k, v) =>
 		{
-			if (k === "fillStyle") seen.add(v as string);
+			if (typeof k !== "string") return false;
+			if (k === "fillStyle") seen.add(String(v));
 			o[k] = v;
 			return true;
 		},
@@ -21,21 +23,10 @@ function fills(type: Parameters<typeof drawThumb>[1]): string[]
 	return [...seen];
 }
 
-it("draws the zigzag, pillar and bridge in the same blue as the plain block", () =>
+it("draws every shaped build block in the same blue as the plain block", () =>
 {
 	const blue = ["#3b43a3", "#5a67d8", "#8b96ff"];
+	const shaped = ["plank", "tee", "zig", "stairs", "pillar", "arch", "bridge"] as const;
 	expect(fills("block")).toStrictEqual(blue);
-	expect(
-		{
-			zig: fills("zig"),
-			pillar: fills("pillar"),
-			bridge: fills("bridge"),
-		},
-	).toStrictEqual(
-		{
-			zig: blue,
-			pillar: blue,
-			bridge: blue,
-		},
-	);
+	expect(Object.fromEntries(shaped.map((t) => [t, fills(t)]))).toStrictEqual(Object.fromEntries(shaped.map((t) => [t, blue])));
 });
