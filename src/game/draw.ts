@@ -144,9 +144,7 @@ function cell(g: CanvasRenderingContext2D, x: number, y: number, c: string, hi: 
 const SHAPE_COL: Partial<Record<PieceType, [string, string, string]>> =
 {
 	tee: ["#f3722c", "#f8a26f", "#b4501a"],
-	zig: ["#43aa8b", "#7fd1b5", "#2c7a62"],
 	stairs: ["#8d99ae", "#c0c8d6", "#5f6b80"],
-	pillar: ["#cdb4db", "#ead9f3", "#9b7fae"],
 	arch: ["#bc4749", "#e07a7c", "#8a2f31"],
 };
 
@@ -198,13 +196,23 @@ function drawPiece(g: CanvasRenderingContext2D, p: Piece, t: number): void
 	switch (p.type)
 	{
 		case "tee":
-		case "zig":
 		case "stairs":
-		case "pillar":
 		case "arch":
 		{
 			const [face, hi, lo] = SHAPE_COL[p.type]!;
 			for (const [c, r] of pieceCells(p)) cell(g, c * T, r * T, face, hi, lo);
+			dot = [pieceCells(p)[0]![0] * T, pieceCells(p)[0]![1] * T];
+			break;
+		}
+		case "block":
+		case "plank":
+		case "big":
+		case "ell":
+		case "zig":
+		case "pillar":
+		case "bridge":
+		{
+			for (const [c, r] of pieceCells(p)) cell(g, c * T, r * T, "#5a67d8", "#8b96ff", "#3b43a3");
 			dot = [pieceCells(p)[0]![0] * T, pieceCells(p)[0]![1] * T];
 			if (p.type === "pillar")
 			{
@@ -298,13 +306,6 @@ function drawPiece(g: CanvasRenderingContext2D, p: Piece, t: number): void
 			}
 			break;
 		}
-		case "block":
-		case "plank":
-		case "big":
-		case "ell":
-			for (const [c, r] of pieceCells(p)) cell(g, c * T, r * T, "#5a67d8", "#8b96ff", "#3b43a3");
-			dot = [pieceCells(p)[0]![0] * T, pieceCells(p)[0]![1] * T];
-			break;
 		case "ice":
 			g.fillStyle = "#5fb8d9";
 			rr(g, X + 1, Y + 1, 3 * T - 2, T - 2, 8);
@@ -683,10 +684,6 @@ function drawPiece(g: CanvasRenderingContext2D, p: Piece, t: number): void
 			dot = [X, Y + T / 2 - 6];
 			break;
 		}
-		case "bridge":
-			for (const [c, r] of pieceCells(p)) cell(g, c * T, r * T, "#c08552", "#e0a878", "#8c5a32");
-			dot = [X, Y];
-			break;
 		case "cloud":
 			g.fillStyle = "rgba(200,225,240,.9)";
 			g.beginPath();
