@@ -527,35 +527,58 @@ const blockAt = (c: number, r: number): Piece => (
 	owner: -1,
 });
 
-it("fires a cannon ball out through the block its muzzle is in, and stops it at the next solid", () =>
+// An upright arch nobody owns, its legs on row r + 1.
+const arch = (c: number, r: number): Piece => (
 {
-	const cannon: Piece =
-	{
-		type: "cannon",
-		c: 5,
-		r: 10,
-		rot: 0,
-		owner: 1,
-	};
-	startRun([cannon, blockAt(6, 10), blockAt(9, 10)]);
-	const seen: number[] = [];
-	for (let i = 0; i < 120; i++)
+	type: "arch",
+	c,
+	r,
+	rot: 0,
+	owner: -1,
+});
+
+// How far right a cannon at column 5, row 10, firing right, gets its first ball among the given pieces.
+function ballReach(pieces: Piece[]): number
+{
+	startRun(
+		[
+			{
+				type: "cannon",
+				c: 5,
+				r: 10,
+				rot: 0,
+				owner: 1,
+			},
+			...pieces,
+		],
+	);
+	let x = 0;
+	for (let i = 0; i < 100; i++)
 	{
 		updateWorld(STEP, false);
-		seen.push(sim.world.balls.length);
+		for (const b of sim.world.balls) x = Math.max(x, Math.round(b.x));
 	}
-	// It fires at half a second, clears the block at column 6, and bursts on the one at column 9.
+	return x;
+}
+
+it("stops a cannon ball at the first solid in front of it, even one touching the muzzle", () =>
+{
+	// A ball that bursts where it is fired never gets recorded as flying, so its reach stays 0.
 	expect(
 		{
-			firstShot: seen.indexOf(1),
-			lastFlying: seen.lastIndexOf(1),
-			flyingNow: sim.world.balls.length,
+			open: ballReach([]),
+			blockTwoAway: ballReach([blockAt(8, 10)]),
+			blockTouching: ballReach([blockAt(6, 10)]),
+			archLegTouching: ballReach([arch(6, 9)]),
+			inArchGap: ballReach([arch(4, 9)]),
 		},
 	).toStrictEqual(
 		{
-			firstShot: 59,
-			lastFlying: 90,
-			flyingNow: 0,
+			open: 391,
+			blockTwoAway: 319,
+			blockTouching: 0,
+			archLegTouching: 0,
+			inArchGap: 0,
 		},
 	);
 });
