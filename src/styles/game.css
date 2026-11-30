@@ -22,9 +22,9 @@ h1 b{color:var(--acc)}
 .stage{width:min(100%,calc((100svh - var(--chrome,150px))*16/9));margin-inline:auto}
 .touch{display:none;justify-content:space-between;align-items:center;gap:12px;margin:12px auto 0;max-width:640px;user-select:none;-webkit-user-select:none}
 .touch div{display:flex;gap:14px;align-items:center}
-.touch button{width:84px;height:84px;border-radius:50%;background:var(--panel2);font-size:32px;touch-action:none;-webkit-tap-highlight-color:transparent}
+.touch button{flex:none;width:clamp(56px,20vw,84px);height:clamp(56px,20vw,84px);border-radius:50%;background:var(--panel2);font-size:32px;touch-action:none;-webkit-tap-highlight-color:transparent}
 .touch button:active{background:var(--acc);color:#1b1b2f}
-.touch #padGive{width:auto;height:44px;border-radius:12px;font-size:15px;padding:0 14px}
+.touch #padGive{display:none;width:auto;height:44px;border-radius:12px;font-size:15px;padding:0 14px}
 body.coarse.running .touch{display:flex}
 button{touch-action:manipulation}
 .rothint{display:none;text-align:center;color:var(--mut);font-size:14px;margin:8px 0 0}
@@ -34,6 +34,7 @@ button{touch-action:manipulation}
   .chips{flex-wrap:nowrap;overflow-x:auto}.chip{font-size:12px;padding:2px 8px 2px 2px}.chip i{width:18px;height:18px}#mute,#fsBtn{min-height:34px;font-size:13px;padding:0 10px}
   body.coarse.running .touch{position:fixed;left:0;right:0;bottom:10px;margin:0;max-width:none;padding:0 max(16px,env(safe-area-inset-left)) 0 max(16px,env(safe-area-inset-right));pointer-events:none;z-index:4}
   body.coarse.running .touch button{pointer-events:auto;width:70px;height:70px;background:#0f1830b8;color:#fff}
+  .touch #padGive{display:block}
   #pop{top:30%;padding:14px 22px}
   body.coarse.running .tray,body.coarse.running .rothint{display:none}
   body.coarse:not(.running){--chrome:180px}}
@@ -64,6 +65,7 @@ button:disabled{opacity:.45;cursor:default}
 .lede{color:var(--mut);margin:0 0 16px;max-width:62ch}
 .row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:12px 0}
 .lbl{width:120px;color:var(--mut)}
+.stick{position:sticky;bottom:-16px;margin:4px 0 -22px;padding:10px 0 22px;background:var(--panel);z-index:1}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
 .seg button{min-width:44px;padding:0 12px}
 .seg button.on{background:var(--acc);color:#1b1b2f}

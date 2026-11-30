@@ -3,7 +3,7 @@ import {die} from "./physics.ts";
 import {sound} from "./sound.ts";
 import {game as G, placing, sim} from "./state.ts";
 import type {Keys} from "./types.ts";
-import {beginRun, confirmPlace, cpuTurn, ghostFrom, placeGhost, practicePlay, renderTray, rotate} from "./ui.ts";
+import {beginRun, confirmPlace, cpuTurn, FINGER_LIFT, ghostFrom, placeGhost, practicePlay, renderTray, rotate} from "./ui.ts";
 import {buildWorld} from "./world.ts";
 
 // The keyboard, the touch pad under the course, the mouse on the course, and the full screen and sound toggles.
@@ -112,11 +112,15 @@ function bindTouchButton(b: HTMLButtonElement): void
 		});
 }
 
+// A finger holds the piece above itself while it drags on the course, and drops it where it lets go.
+const lift = (e: PointerEvent): number => (e.pointerType === "touch" ? FINGER_LIFT : 0);
+
 function bindCourse(cv: HTMLElement): void
 {
 	cv.addEventListener("pointermove", (e) =>
 	{
-		if (G.phase === "place" && !cpuTurn() && e.pointerType === "mouse" && !placing.pend) ghostFrom(e, 0);
+		if (G.phase !== "place" || cpuTurn()) return;
+		if (e.pointerType === "mouse" ? !placing.pend : e.buttons) ghostFrom(e, lift(e));
 	});
 	cv.addEventListener("pointerleave", () =>
 	{
@@ -125,7 +129,7 @@ function bindCourse(cv: HTMLElement): void
 	cv.addEventListener("pointerdown", (e) =>
 	{
 		if (cpuTurn()) return;
-		if (G.phase === "place") ghostFrom(e, 0);
+		if (G.phase === "place") ghostFrom(e, lift(e));
 		else if (G.phase === "run" && sim.run?.state === "ready") beginRun();
 	});
 	cv.addEventListener("pointerup", () =>

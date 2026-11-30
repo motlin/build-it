@@ -525,7 +525,7 @@ function renderPick(): void
 		.join(
 			"",
 		)}${G.mystTaken ? "" : `<button class="pc myst${sel === "m" ? " sel" : ""}" data-pick="m" aria-pressed="${sel === "m"}"><span class="qm">?</span><b>Mystery</b><small>Only one per round! Get a completely random piece, revealed after you confirm.</small><span class="tag t-clear">Random</span></button>`}</div>
-  <div class="row" style="margin-top:14px"><button class="pri big" id="okPick" ${sel == null ? "disabled" : ""}>${sel == null ? "Tap a piece to choose it" : sel === "m" ? "Confirm: take a Mystery piece" : "Confirm: take the " + DEFS[G.box[sel]!].name}</button></div>
+  <div class="row stick"><button class="pri big" id="okPick" ${sel == null ? "disabled" : ""}>${sel == null ? "Tap a piece to choose it" : sel === "m" ? "Confirm: take a Mystery piece" : "Confirm: take the " + DEFS[G.box[sel]!].name}</button></div>
   ${
 		Object.keys(G.picks).length
 			? `<div class="picked">Already picked: ${G.order
@@ -604,7 +604,7 @@ export function renderTray(): void
 		const d = DEFS[t];
 		const best = G.best[course.level.name];
 		tray().innerHTML = `<div class="pal">${TYPES.map((k) => `<button class="${k === t ? "on" : ""}" data-sel="${k}" title="${DEFS[k].name}" aria-label="${DEFS[k].name}"><canvas width="112" height="64" data-t="${k}"></canvas></button>`).join("")}</div>
-    <canvas id="hold" width="240" height="128" title="Drag onto the course"></canvas><div class="msg">${G.lastMsg ? `<b>${esc(G.lastMsg)}</b> ` : ""}Holding <b>${d.name}</b>: ${t === "portal" && G.portalA ? "now place the exit" : d.tip}.<small>Drag or click to place as many as you like. ${d.rots > 1 ? "R to rotate. " : ""}P or Enter to play, Esc to stop a run.${best ? ` Best on ${course.level.name}: ${best.toFixed(2)}s.` : ""}</small></div>
+    <canvas id="hold" width="240" height="128" title="Drag onto the course"></canvas><div class="msg">${G.lastMsg ? `<b>${esc(G.lastMsg)}</b> ` : ""}Holding <b>${d.name}</b>: ${t === "portal" && G.portalA ? "now place the exit" : d.tip}.<small>${pointer.coarse ? "Drag on the course to place as many as you like. The piece rides just above your finger and drops where you let go." : `Drag or click to place as many as you like. ${d.rots > 1 ? "R to rotate. " : ""}P or Enter to play, Esc to stop a run.`}${best ? ` Best on ${course.level.name}: ${best.toFixed(2)}s.` : ""}</small></div>
     <div class="btns">${d.rots > 1 ? '<button id="rotBtn">Rotate</button>' : ""}<button class="pri" id="playBtn">Play</button><button id="undoBtn" ${G.hist.length ? "" : "disabled"}>Undo</button><button id="randBtn">Surprise me</button><button id="clearBtn">Clear</button><button id="lvlBtn">Change level</button><button id="menuBtn">Menu</button></div>`;
 		for (const c of canvases(tray(), "canvas[data-t]")) drawThumb(c, pieceTypeOf(c), 0);
 		drawThumb($canvas("hold"), t, G.rot);
@@ -637,11 +637,11 @@ export function renderTray(): void
 				},
 				placeAmong(held()),
 			);
-			tray().innerHTML = `<div class="msg">${chipOf(pi)}, ${fits ? `place your <b>${what}</b> here?` : `your <b>${d.name}</b> doesn't fit there.`}<small>${pointer.coarse ? "Use the arrows to nudge it, or tap another spot." : "Enter to confirm, Esc to cancel. Arrow buttons nudge it, or click another spot."}</small></div><div class="nudge" aria-label="Nudge piece"><button data-nudge="0,-1" aria-label="Up">▲</button><button data-nudge="-1,0" aria-label="Left">◀</button><button data-nudge="0,1" aria-label="Down">▼</button><button data-nudge="1,0" aria-label="Right">▶</button></div>${d.rots > 1 ? '<button id="rotBtn">Rotate</button>' : ""}<button id="movePlace">Cancel</button><button class="pri" id="okPlace" ${fits ? "" : "disabled"}>Confirm</button>`;
+			tray().innerHTML = `<div class="msg">${chipOf(pi)}, ${fits ? `place your <b>${what}</b> here?` : `your <b>${d.name}</b> doesn't fit there.`}<small>${pointer.coarse ? "Use the arrows to nudge it, or drag it somewhere else." : "Enter to confirm, Esc to cancel. Arrow buttons nudge it, or click another spot."}</small></div><div class="nudge" aria-label="Nudge piece"><button data-nudge="0,-1" aria-label="Up">▲</button><button data-nudge="-1,0" aria-label="Left">◀</button><button data-nudge="0,1" aria-label="Down">▼</button><button data-nudge="1,0" aria-label="Right">▶</button></div>${d.rots > 1 ? '<button id="rotBtn">Rotate</button>' : ""}<button id="movePlace">Cancel</button><button class="pri" id="okPlace" ${fits ? "" : "disabled"}>Confirm</button>`;
 			renderHUD();
 			return;
 		}
-		tray().innerHTML = `<canvas id="hold" width="240" height="128" title="Drag onto the course"></canvas><div class="msg">${chipOf(pi)}, ${held() === "portal" ? (G.portalA ? "now place the <b>portal exit</b>." : "place the <b>portal entrance</b> first, then its exit.") : `drag your <b>${d.name}</b> onto the course.`}<small>${pointer.coarse ? `Or tap a spot on the course. ${d.rots > 1 ? "Rotate with the button." : ""}` : `Or hover the course and click. ${d.rots > 1 ? "R, right-click or scroll to rotate." : ""}`} You'll confirm before it's placed.</small></div>${d.rots > 1 ? '<button id="rotBtn">Rotate</button>' : ""}<button id="skipBtn">${placing.discardArm ? "Tap again to discard" : "Discard piece"}</button>`;
+		tray().innerHTML = `<canvas id="hold" width="240" height="128" title="Drag onto the course"></canvas><div class="msg">${chipOf(pi)}, ${held() === "portal" ? (G.portalA ? "now place the <b>portal exit</b>." : "place the <b>portal entrance</b> first, then its exit.") : `drag your <b>${d.name}</b> onto the course.`}<small>${pointer.coarse ? `Or drag on the course, where it rides just above your finger. ${d.rots > 1 ? "Rotate with the button." : ""}` : `Or hover the course and click. ${d.rots > 1 ? "R, right-click or scroll to rotate." : ""}`} You'll confirm before it's placed.</small></div>${d.rots > 1 ? '<button id="rotBtn">Rotate</button>' : ""}<button id="skipBtn">${placing.discardArm ? "Tap again to discard" : "Discard piece"}</button>`;
 		drawThumb($canvas("hold"), held(), G.rot);
 		bindHold();
 	}
@@ -755,12 +755,15 @@ function setGhost(c: number, r: number): void
 	};
 }
 
-/** Puts the ghost of the held piece under the pointer, lifted above a finger by `lift` pixels. */
+/** How far above a finger, in screen pixels, the held piece rides, so the finger doesn't hide where it will land. */
+export const FINGER_LIFT = 40;
+
+/** Puts the ghost of the held piece under the pointer, lifted above a finger by `lift` screen pixels. */
 export function ghostFrom(e: PointerEvent, lift: number): void
 {
 	const rc = $("cv").getBoundingClientRect();
 	const wx = ((e.clientX - rc.left) / rc.width) * W;
-	const wy = ((e.clientY - rc.top) / rc.height) * H - lift;
+	const wy = ((e.clientY - lift - rc.top) / rc.height) * H;
 	if (wx < 0 || wx > W || wy < -T || wy > H)
 	{
 		placing.ghost = null;
@@ -924,7 +927,7 @@ function bindHold(): void
 	});
 	h.addEventListener("pointermove", (e) =>
 	{
-		if (drag) ghostFrom(e, e.pointerType === "touch" ? 60 : 0);
+		if (drag) ghostFrom(e, e.pointerType === "touch" ? FINGER_LIFT : 0);
 	});
 	h.addEventListener("pointerup", () =>
 	{
