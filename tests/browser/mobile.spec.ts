@@ -49,7 +49,9 @@ async function blueAt(page: Page, c: number, r: number): Promise<boolean>
 	);
 }
 
-test("a two-player game's confirm buttons for picking and placing fit on an upright phone without scrolling", async ({page}) =>
+test("a two-player game's confirm buttons for picking and placing fit on an upright phone without scrolling", async ({
+	page,
+}) =>
 {
 	const errors: string[] = [];
 	page.on("pageerror", (error) => errors.push(error.message));
@@ -97,7 +99,15 @@ test("a finger dragged on the course holds the piece above itself and drops it t
 			"Input.dispatchTouchEvent",
 			{
 				type,
-				touchPoints: type === "touchEnd" ? [] : [{x: tx, y: ty}],
+				touchPoints:
+					type === "touchEnd"
+						? []
+						: [
+								{
+									x: tx,
+									y: ty,
+								},
+							],
 			},
 		);
 	};
@@ -133,7 +143,8 @@ test("the run's touch buttons stay round and fit across an upright phone", async
 				round: Math.abs(r.width - r.height) < 1,
 				fits: r.left >= 0 && r.right <= innerWidth,
 			};
-		}));
+		}),
+	);
 	expect(
 		{
 			pad,
@@ -143,7 +154,9 @@ test("the run's touch buttons stay round and fit across an upright phone", async
 	).toStrictEqual(
 		{
 			pad: Array.from(
-				{length: 4},
+				{
+					length: 4,
+				},
 				() => (
 				{
 					round: true,

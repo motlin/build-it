@@ -540,18 +540,16 @@ const arch = (c: number, r: number): Piece => (
 // How far right a cannon at column 5, row 10, firing right, gets its first ball among the given pieces.
 function ballReach(pieces: Piece[]): number
 {
-	startRun(
-		[
-			{
-				type: "cannon",
-				c: 5,
-				r: 10,
-				rot: 0,
-				owner: 1,
-			},
-			...pieces,
-		],
-	);
+	startRun([
+		{
+			type: "cannon",
+			c: 5,
+			r: 10,
+			rot: 0,
+			owner: 1,
+		},
+		...pieces,
+	]);
 	let x = 0;
 	for (let i = 0; i < 100; i++)
 	{

@@ -3,7 +3,18 @@ import {die} from "./physics.ts";
 import {sound} from "./sound.ts";
 import {game as G, placing, sim} from "./state.ts";
 import type {Keys} from "./types.ts";
-import {beginRun, confirmPlace, cpuTurn, FINGER_LIFT, ghostFrom, placeGhost, practicePlay, renderTray, rotate} from "./ui.ts";
+import
+{
+	beginRun,
+	confirmPlace,
+	cpuTurn,
+	FINGER_LIFT,
+	ghostFrom,
+	placeGhost,
+	practicePlay,
+	renderTray,
+	rotate,
+} from "./ui.ts";
 import {buildWorld} from "./world.ts";
 
 // The keyboard, the touch pad under the course, the mouse on the course, and the full screen and sound toggles.
